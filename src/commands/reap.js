@@ -1,4 +1,5 @@
 import { anchorContext } from '../context.js';
+import { recordFailure } from '../feedback-log.js';
 import { deleteBranch, isAncestor, prune, removeWorktree, statusEntries } from '../git.js';
 import { ACTIVE_STATES, withLedger } from '../ledger.js';
 import { print } from '../output.js';
@@ -43,6 +44,7 @@ export async function run() {
         recap.help = saved.help;
       } catch (err) {
         recap.recapError = err.message;
+        recordFailure({ command: 'reap', code: err.code, message: err.message });
       }
     }
     const removed = [];

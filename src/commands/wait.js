@@ -3,6 +3,7 @@ import { adapterFor, loadConfig } from '../config.js';
 import { anchorContext } from '../context.js';
 import { EXIT, HerdError } from '../errors.js';
 import { sleep } from '../exec.js';
+import { recordFailure } from '../feedback-log.js';
 import * as herdr from '../herdr.js';
 import { briefPrompt, drainQueue, requeueForFailover } from '../launch.js';
 import { OPEN_STATES, TERMINAL_STATES, findAgent, withLedger } from '../ledger.js';
@@ -21,6 +22,7 @@ export const options = {
 const POLL_MS = 2000;
 const WATCHED_STATES = ['running', 'blocked'];
 const INFORMATIONAL_EVENTS = ['reported', 'failed_over'];
+const FAILURE_EVENTS = ['exited', 'failed', 'invalid_report', 'stalled'];
 
 function sendQuietly(id, text) {
   try {
@@ -148,6 +150,9 @@ export async function run(values, ids) {
       return { events, settled: targets.every((entry) => TERMINAL_STATES.includes(entry.state)) };
     });
 
+    for (const { id, event, detail } of round.events.filter((entry) => FAILURE_EVENTS.includes(entry.event))) {
+      recordFailure({ command: 'wait', args: [id], code: event, message: detail });
+    }
     collected.push(...round.events);
     const wakes = collected.some((event) => event.event !== 'failed_over');
     const actionable = collected.some((event) => !INFORMATIONAL_EVENTS.includes(event.event));

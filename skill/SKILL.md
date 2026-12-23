@@ -39,6 +39,7 @@ Confirm `HERDR_ENV=1` first, and run `herd doctor` once per session. Run `herd <
 6. Accept with `herd integrate <id>`, give feedback with `herd send <id> "<what to change>"`, or reject with `herd discard <id>`.
 7. Finish with `herd reap`, then summarize for the user what was integrated, discarded or still open.
    Tell the user the recap path printed by `reap` and offer `herd watch` for live viewing; never open either yourself.
+8. If herd itself got in your way at any point (an error, confusing output, a workaround, a missing feature), record it: `herd feedback "<what you tried and what happened>"`. Skip this when the run went smoothly.
 
 Run these commands from the same orchestrator pane; each pane has its own session ledger. By default, `wait` watches agents open when it starts, excluding agents that already reported, and returns on a report or actionable event. Supply IDs to watch specific agents. `wait --all` waits for all watched agents to settle, returning early for actionable events; `--timeout` bounds either mode. Run it again after handling an event.
 
@@ -90,3 +91,4 @@ Run these commands from the same orchestrator pane; each pane has its own sessio
 | `recap [--out F]` | Save a self-contained HTML run recap |
 | `watch [--port N]` | Serve the live run dashboard until Ctrl+C |
 | `doctor` | Check Herdr, quota-axi, CLIs and model IDs |
+| `feedback <text> [--kind K] [--impact I]` | Record a herd problem or feature request |
