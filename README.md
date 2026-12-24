@@ -46,7 +46,7 @@ herd reap
 
 ## Commands
 
-Run `herd --help` for the full list: `pick`, `spawn`, `wait`, `collect`, `send`, `keys`, `diff`, `verify`, `integrate`, `sync`, `discard`, `failover`, `reap`, `recap`, `watch`, `reconcile`, `list`, `peek`, `close` and `doctor`.
+Run `herd --help` for the full list: `pick`, `spawn`, `wait`, `collect`, `send`, `keys`, `diff`, `verify`, `integrate`, `sync`, `discard`, `failover`, `reap`, `recap`, `watch`, `reconcile`, `list`, `peek`, `close`, `doctor` and `feedback`.
 
 Inside a git repo every agent gets a worktree at `<repo-parent>/.herd-worktrees/<repo>/<id>`: `--write` agents on branch `herd/<id>`, read agents on a detached HEAD. Agents only edit files; herd commits their work when it integrates, syncs or discards. Each agent's brief is `.herd/<id>/brief.md` and its answer `.herd/<id>/report.json` inside its working directory; `.herd/` is added to the repo's `info/exclude`.
 
@@ -59,6 +59,12 @@ The `[policy]` command lists become a generated `--settings` file for Claude and
 `verify` requires repo commands configured below; its output reports `result` as `pass` or `fail`. `integrate` requires a clean target checkout and a settled write agent; review and verification are orchestrator steps. `close` preserves worktrees; `reap` removes integrated, discarded and finished read worktrees, retaining write work that still needs a decision. `reconcile` repairs missing-pane/worktree ledger entries and lists orphan worktrees for review.
 
 `recap [--out <file>]` saves a self-contained HTML report of agent costs, tokens, activity, context, files and shared errors under `<repo>/.herd/recaps/<timestamp>.html` (git-excluded) in the repository containing the orchestrator's working directory. `reap` saves one before cleanup when the session has agents. `watch [--port <n>]` serves the same views live on localhost, polling only while viewers are connected. Both print their location; open it in a browser yourself, and press Ctrl+C to stop `watch`.
+
+## Failure log and feedback
+
+herd appends command errors, failed `wait` events and recap errors from `reap` to `~/.herd/feedback.jsonl`. Agents add requests with `herd feedback`, which attaches that pane's failures from the last 24 hours. The log stays on your machine and can contain paths and command arguments.
+
+To review it, ask an agent to read the log, group `failure` records by `fingerprint`, read the `feedback` records alongside them and propose fixes. File an issue for each one you accept.
 
 ## Configuration
 
@@ -91,7 +97,7 @@ output = 10
 
 Automatic routing requires known quota for both `all_models` and the tier's model scope, at or above `cutoff_percent`, and skips providers in cooldown. It ranks by spend priority, then remaining percent, then configured provider order. `spawn --provider` and `failover --provider` force a configured provider, bypassing quota, cooldown and avoidance checks. With no eligible provider, tasks queue until the earliest known reset or a 15-minute retry; `wait` drains the queue.
 
-State lives under `~/.herd/` or `$HERD_HOME`: `quota-cache.json` caches quota, `provider-state.json` stores cooldowns, `usage.jsonl` records lifecycle events, and `sessions/<anchor-pane>/` holds the ledger and archived briefs/reports. Run follow-up commands from the same orchestrator pane to use its session. `HERDR_BIN_PATH` overrides the `herdr` executable.
+State lives under `~/.herd/` or `$HERD_HOME`: `quota-cache.json` caches quota, `provider-state.json` stores cooldowns, `usage.jsonl` records lifecycle events, `feedback.jsonl` records failures and feedback, and `sessions/<anchor-pane>/` holds the ledger and archived briefs/reports. Run follow-up commands from the same orchestrator pane to use its session. `HERDR_BIN_PATH` overrides the `herdr` executable.
 
 ## Tests
 
@@ -129,6 +135,7 @@ For repository work, start with [AGENTS.md](AGENTS.md). Paths are relative to th
 | Provider command permissions and generated settings | `src/policy.js`, `src/config.js` | - |
 | Session ledger, locking and runtime paths | `src/ledger.js`, `src/paths.js` | `test/e2e/results.test.js`, `test/e2e/worktree.test.js` |
 | Lifecycle usage logging | `src/usage.js` | `test/e2e/failover.test.js` |
+| Failure log and `feedback` | `src/feedback-log.js`, `src/commands/feedback.js`, `src/cli.js` | `test/e2e/feedback.test.js` |
 | Run recaps and live dashboard (`recap`, `watch`) | `src/telemetry/`, `src/commands/recap.js`, `src/commands/watch.js` | `test/unit/telemetry.test.js`, `test/unit/page.test.js`, `test/unit/recap.test.js` |
 | Orchestrator workflow skill | `skill/SKILL.md` | - |
 | Test scripts and live Herdr harness | `package.json`, `test/e2e/harness.js` | `test/unit/`, `test/e2e/` |
