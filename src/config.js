@@ -58,6 +58,7 @@ export const DEFAULT_CONFIG = {
       rate_limit_patterns: ["you've hit your (usage )?limit", 'usage limit reached', '(5-hour|weekly|session) limit reached'],
       startup_prompts: [
         { match: 'Yes, I trust this folder', keys: ['down', 'enter'] },
+        { match: 'Yes, I trust this repository', keys: ['down', 'enter'] },
       ],
     },
     codex: {
